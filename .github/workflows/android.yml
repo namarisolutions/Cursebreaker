@@ -1,5 +1,7 @@
-# Builds the Android app (android/) as an unsigned release bundle (.aab).
-# The bundle is signed afterwards with the upload key, which is kept out of this repository.
+# Builds the Android app (android/) as a release bundle (.aab).
+# If the upload key is stored in the repository's Actions secrets (ANDROID_UPLOAD_KEYSTORE_B64,
+# ANDROID_UPLOAD_KEYSTORE_PASSWORD), runs outside pull requests also produce a signed bundle,
+# ready to upload to Google Play. The key itself is never committed.
 name: Android app
 
 on:
@@ -31,3 +33,24 @@ jobs:
           name: cursebreaker-unsigned-aab
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+      - name: Sign bundle with the upload key
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "Upload key secrets not set; skipping signing."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          mkdir -p signed
+          jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storepass:env KEYSTORE_PASSWORD \
+            -signedjar signed/cursebreaker-release.aab android/app/build/outputs/bundle/release/app-release.aab upload
+          jarsigner -verify signed/cursebreaker-release.aab
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('signed/*.aab') != ''
+        with:
+          name: cursebreaker-signed-aab
+          path: signed/*.aab

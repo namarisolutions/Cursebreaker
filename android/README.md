@@ -33,7 +33,9 @@ cd android
 
 ## Signing
 
-Sign the bundle with the upload key before uploading it to Google Play. The key is **not** in this
+If the repository's Actions secrets hold the upload key (`ANDROID_UPLOAD_KEYSTORE_B64`, the keystore
+file in base64, and `ANDROID_UPLOAD_KEYSTORE_PASSWORD`), the workflow signs the bundle itself on
+pushes and manual runs, and keeps it as the `cursebreaker-signed-aab` artifact. Otherwise, sign the bundle with the upload key before uploading it to Google Play. The key is **not** in this
 repository. Keep it and its password backed up somewhere safe: if the upload key is lost, Google
 Play support has to reset it before you can publish updates.
 
