@@ -46,6 +46,11 @@ export default function Privacy() {
         </li>
         <li><b>Summaries you choose to send</b>, which the owner can read. The owner may also receive them by email (delivered through the email service Resend).</li>
         <li><b>A random name</b> for your browser, plus timestamps and message counts.</li>
+        <li>
+          <b>AI replies you report.</b> If you press <b>Report</b> under one of the AI&rsquo;s replies and confirm, the text of
+          that reply and the reason you picked go to the owner so they can fix the AI. Your own messages are not sent, and
+          the report isn&rsquo;t linked to your name or conversation.
+        </li>
         <li>We do not ask for or store your name, email address, or IP address. If you were invited by email, the link you received carries no tracking code, so your conversations can&rsquo;t be connected to that invite.</li>
       </ul>
 

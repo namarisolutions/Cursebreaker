@@ -167,6 +167,20 @@ main.main { flex: 1; min-width: 0; display: flex; flex-direction: column; max-wi
   min-width: 0; padding-top: 6px; font-size: 15px; line-height: 1.7; color: var(--cb-text-body);
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
+.reply-wrap { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.reply-actions { display: flex; }
+.report-link {
+  padding: 8px 0; border: 0; background: none; cursor: pointer;
+  color: var(--cb-text-faint); font: 12px var(--cb-font-mono);
+}
+.report-link:hover, .report-link:focus-visible { color: var(--cb-text-muted); text-decoration: underline; }
+.reported { color: var(--cb-text-faint); font: 12px var(--cb-font-mono); }
+.report-box {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px 14px;
+  border: 1px solid var(--cb-border); border-radius: var(--cb-radius-lg); background: var(--cb-surface-1);
+}
+.report-box p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--cb-text-muted); }
+.report-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
 .typing { display: flex; gap: 6px; padding-top: 14px; }
 .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--cb-gold); animation: cb-pulse 1.2s ease-in-out infinite; }
 .typing span:nth-child(2) { animation-delay: 0.15s; opacity: 0.6; }

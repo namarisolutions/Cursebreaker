@@ -50,6 +50,17 @@ export async function deleteConversation(conversationId: string) {
   redirect("/admin");
 }
 
+export async function setReportReviewed(reportId: string, reviewed: boolean) {
+  const admin = await requireAdmin();
+  const rid = id.parse(reportId);
+  await db
+    .update(schema.reports)
+    .set({ reviewedAt: reviewed ? new Date() : null })
+    .where(eq(schema.reports.id, rid));
+  await audit(admin.id, reviewed ? "report.review" : "report.reopen", rid);
+  revalidatePath("/admin/reports");
+}
+
 export async function setVisitorStatus(visitorId: string, status: string) {
   const admin = await requireAdmin();
   const vid = id.parse(visitorId);

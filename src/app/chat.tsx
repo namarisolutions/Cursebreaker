@@ -99,6 +99,10 @@ export function Chat({
   const [preview, setPreview] = useState<{ topic: string; summary: string } | null>(null);
   const [submitting, setSubmitting] = useState<"preview" | "send" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Reporting an AI reply: which reply's report box is open, and which replies were reported.
+  const [reportFor, setReportFor] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const [reported, setReported] = useState<Set<string>>(new Set());
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -191,6 +195,30 @@ export function Chat({
       setError("Connection lost. Please try again.");
     } finally {
       setSubmitting(null);
+    }
+  }
+
+  async function report(m: Msg, reason: "offensive" | "harmful" | "wrong" | "other") {
+    if (!convId || reporting) return;
+    setError("");
+    setReporting(true);
+    try {
+      const res = await fetch("/api/chat/report", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ conversation_id: convId, reply: m.content, reason }),
+      });
+      const data = await res.json().catch(() => ({ error: "Something went wrong." }));
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong.");
+        return;
+      }
+      setReported((r) => new Set(r).add(m.id));
+      setReportFor(null);
+    } catch {
+      setError("Connection lost. Please try again.");
+    } finally {
+      setReporting(false);
     }
   }
 
@@ -312,7 +340,50 @@ export function Chat({
                 <div key={m.id} className="msg-user">{m.content}</div>
               ) : (
                 <AssistantRow key={m.id}>
-                  {m.content ? <div className="reply">{m.content}</div> : busy ? <Typing /> : <div className="reply" />}
+                  {m.content ? (
+                    <div className="reply-wrap">
+                      <div className="reply">{m.content}</div>
+                      {convId && !(busy && m.id === messages[messages.length - 1]?.id) && (
+                        <div className="reply-actions">
+                          {reported.has(m.id) ? (
+                            <span className="reported">Reported. Thank you.</span>
+                          ) : reportFor === m.id ? (
+                            <div className="report-box" role="group" aria-label="Report this reply">
+                              <p>
+                                Report this AI reply? The owner will see the text of this reply so they can fix the AI.
+                                Your own messages are not sent.
+                              </p>
+                              <div className="report-reasons">
+                                {(
+                                  [
+                                    ["offensive", "Offensive"],
+                                    ["harmful", "Harmful or unsafe"],
+                                    ["wrong", "Wrong or misleading"],
+                                    ["other", "Something else"],
+                                  ] as const
+                                ).map(([reason, label]) => (
+                                  <button key={reason} type="button" className="btn-quiet" disabled={reporting} onClick={() => report(m, reason)}>
+                                    {label}
+                                  </button>
+                                ))}
+                                <button type="button" className="btn-quiet" disabled={reporting} onClick={() => setReportFor(null)}>
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <button type="button" className="report-link" onClick={() => setReportFor(m.id)}>
+                              Report
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ) : busy ? (
+                    <Typing />
+                  ) : (
+                    <div className="reply" />
+                  )}
                 </AssistantRow>
               ),
             )}

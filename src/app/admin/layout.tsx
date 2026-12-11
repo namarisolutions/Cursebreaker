@@ -15,6 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <span className="wordmark">{process.env.APP_NAME ?? "Cursebreaker"}</span>
         </Link>
         <Link href="/admin">Conversations</Link>
+        <Link href="/admin/reports">Reports</Link>
         <Link href="/admin/visitors">Visitors</Link>
         <Link href="/admin/invites">Invites</Link>
         <Link href="/admin/settings">Settings</Link>

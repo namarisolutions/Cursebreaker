@@ -99,6 +99,21 @@ export const invites = pgTable(
   (t) => [index("invites_sent_idx").on(t.sentAt)],
 );
 
+// A visitor's report of an AI reply (Google Play requires in-app reporting of AI content).
+// Holds only the reported AI reply, which the visitor chose to send; never their own messages,
+// and deliberately not linked to the visitor or conversation.
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reason: text("reason").notNull(), // "offensive" | "harmful" | "wrong" | "other"
+    reply: text("reply").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  },
+  (t) => [index("reports_created_idx").on(t.createdAt)],
+);
+
 export const auditLog = pgTable(
   "audit_log",
   {
@@ -116,3 +131,4 @@ export const auditLog = pgTable(
 export type Visitor = typeof visitors.$inferSelect;
 export type Conversation = typeof conversations.$inferSelect;
 export type Message = typeof messages.$inferSelect;
+export type Report = typeof reports.$inferSelect;
