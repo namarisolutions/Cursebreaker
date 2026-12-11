@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cursebreaker</string>
+    <string name="provider_authority" translatable="false">com.globalcursebreaker.app.fileprovider</string>
+</resources>
